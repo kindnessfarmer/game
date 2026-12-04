@@ -6,7 +6,7 @@
 <title>财神祝福 · 补字开运</title>
 <style>
   body {
-    font-family: sans-serif;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
     background: #faf6ee;
     color: #2c241b;
     margin: 0;
@@ -27,19 +27,28 @@
     display: flex;
     justify-content: space-between;
     font-size: 14px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     color: #7a6e5f;
   }
   h1 {
     font-size: 20px;
     color: #b83b2b;
-    margin: 8px 0;
+    margin: 6px 0 14px;
+  }
+  .q-img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e6d5b8;
+    margin-bottom: 16px;
+    display: none;
   }
   .words {
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin: 24px 0;
+    margin: 18px 0 22px;
   }
   .cell {
     flex: 1;
@@ -106,6 +115,7 @@
   </div>
   <h1>财神祝福 · 补字开运</h1>
   <div id="play">
+    <img id="qImg" class="q-img" src="" alt="题目配图" onload="this.style.display='block'" onerror="this.style.display='none'">
     <div class="words" id="words"></div>
     <div class="opts" id="opts"></div>
     <div class="msg" id="msg"></div>
@@ -118,16 +128,16 @@
 
 <script>
 const list = [
-  { c: ["招", "财", "进", ""], a: "宝", o: ["宝", "运", "金"] },
-  { c: ["日", "进", "斗", ""], a: "金", o: ["银", "金", "财"] },
-  { c: ["生", "意", "", "隆"], a: "兴", o: ["兴", "旺", "红"] },
-  { c: ["步", "步", "", "升"], a: "高", o: ["高", "稳", "快"] },
-  { c: ["积", "少", "", "多"], a: "成", o: ["成", "变", "聚"] },
-  { c: ["家", "和", "", "事", "兴"], a: "万", o: ["万", "百", "全"] },
-  { c: ["逢", "凶", "", "吉"], a: "化", o: ["化", "转", "迎"] },
-  { c: ["财", "源", "", "进"], a: "广", o: ["广", "大", "滚"] },
-  { c: ["心", "想", "", "成"], a: "事", o: ["事", "梦", "愿"] },
-  { c: ["顺", "风", "", "水"], a: "顺", o: ["顺", "流", "行"] }
+  { img: "1.jpg", c: ["招", "财", "进", ""], a: "宝", o: ["宝", "运", "金"] },
+  { img: "2.jpg", c: ["日", "进", "斗", ""], a: "金", o: ["银", "金", "财"] },
+  { img: "3.jpg", c: ["生", "意", "", "隆"], a: "兴", o: ["兴", "旺", "红"] },
+  { img: "4.jpg", c: ["步", "步", "", "升"], a: "高", o: ["高", "稳", "快"] },
+  { img: "5.jpg", c: ["积", "少", "", "多"], a: "成", o: ["成", "变", "聚"] },
+  { img: "6.jpg", c: ["家", "和", "", "事", "兴"], a: "万", o: ["万", "百", "全"] },
+  { img: "7.jpg", c: ["逢", "凶", "", "吉"], a: "化", o: ["化", "转", "迎"] },
+  { img: "8.jpg", c: ["财", "源", "", "进"], a: "广", o: ["广", "大", "滚"] },
+  { img: "9.jpg", c: ["心", "想", "", "成"], a: "事", o: ["事", "梦", "愿"] },
+  { img: "10.jpg", c: ["顺", "风", "", "水"], a: "顺", o: ["顺", "流", "行"] }
 ];
 
 let idx = 0, score = 0, lock = false;
@@ -147,6 +157,10 @@ function showQ() {
   document.getElementById("prog").textContent = "第 " + (idx + 1) + " / " + list.length + " 题";
   document.getElementById("sc").textContent = "得分：" + score;
   document.getElementById("msg").textContent = "";
+
+  const imgEl = document.getElementById("qImg");
+  imgEl.style.display = "none";
+  imgEl.src = q.img;
 
   const w = document.getElementById("words");
   w.innerHTML = "";
