@@ -16,7 +16,7 @@
   }
   .box {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     background: #fff;
     border: 2px solid #c69c53;
     border-radius: 14px;
@@ -26,9 +26,32 @@
   .top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 14px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     color: #7a6e5f;
+  }
+  .level-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .level-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 20px;
+    border: 1px solid #c69c53;
+    background: #faf6ee;
+    color: #5c4d3c;
+    cursor: pointer;
+  }
+  .level-btn.active {
+    background: #b83b2b;
+    border-color: #b83b2b;
+    color: #fff;
+    font-weight: bold;
   }
   h1 {
     font-size: 20px;
@@ -37,7 +60,7 @@
   }
   .q-img {
     max-width: 100%;
-    max-height: 220px;
+    max-height: 210px;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -49,20 +72,20 @@
   }
   .words {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
     margin: 18px 0 22px;
   }
   .cell {
-    flex: 1;
-    max-width: 60px;
-    height: 60px;
+    flex: 0 0 56px;
+    height: 56px;
     border: 1.5px solid #c69c53;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 24px;
     font-weight: bold;
     background: #fffdf9;
   }
@@ -96,9 +119,24 @@
     font-size: 14px;
     font-weight: bold;
   }
-  .restart {
+  .btn-row {
+    display: flex;
+    gap: 10px;
     margin-top: 16px;
-    width: 100%;
+  }
+  .restart {
+    flex: 1;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    background: #c69c53;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .next-lv {
+    flex: 1;
     padding: 12px;
     font-size: 15px;
     font-weight: bold;
@@ -131,10 +169,17 @@
 <body>
 <div class="box">
   <div class="top">
-    <span id="prog">第 1 / 10 题</span>
+    <span id="prog">第 1 / 20 题</span>
     <span id="sc">得分：0</span>
   </div>
-  <h1>财神祝福 · 补字开运</h1>
+  <div class="level-bar">
+    <button class="level-btn active" onclick="selectLevel(0)">关卡 1</button>
+    <button class="level-btn" onclick="selectLevel(1)">关卡 2</button>
+    <button class="level-btn" onclick="selectLevel(2)">关卡 3</button>
+    <button class="level-btn" onclick="selectLevel(3)">关卡 4</button>
+    <button class="level-btn" onclick="selectLevel(4)">关卡 5</button>
+  </div>
+  <h1 id="mainTitle">关卡 1 · 财神祝福补字</h1>
   <div id="play">
     <img id="qImg" class="q-img" src="" alt="题目配图" onclick="openZoom(this.src)" onload="this.style.display='block'" onerror="this.style.display='none'">
     <div class="words" id="words"></div>
@@ -143,7 +188,10 @@
   </div>
   <div id="end" style="display:none;">
     <p id="finalText" style="font-size:18px;font-weight:bold;margin:16px 0;"></p>
-    <button class="restart" onclick="init()">再玩一次</button>
+    <div class="btn-row">
+      <button class="restart" onclick="init()">重玩本关</button>
+      <button id="nextLvBtn" class="next-lv" onclick="goNextLevel()">下一关</button>
+    </div>
   </div>
 </div>
 
@@ -152,7 +200,8 @@
 </div>
 
 <script>
-const list = [
+const allQuestions = [
+  // 关卡 1（第 1 - 20 题）
   { img: "1.jpg", c: ["招", "财", "进", ""], a: "宝", o: ["宝", "运", "金"] },
   { img: "2.jpg", c: ["日", "进", "斗", ""], a: "金", o: ["银", "金", "财"] },
   { img: "3.jpg", c: ["生", "意", "", "隆"], a: "兴", o: ["兴", "旺", "红"] },
@@ -162,12 +211,132 @@ const list = [
   { img: "7.jpg", c: ["逢", "凶", "", "吉"], a: "化", o: ["化", "转", "迎"] },
   { img: "8.jpg", c: ["财", "源", "", "进"], a: "广", o: ["广", "大", "滚"] },
   { img: "9.jpg", c: ["心", "想", "", "成"], a: "事", o: ["事", "梦", "愿"] },
-  { img: "10.jpg", c: ["顺", "风", "", "水"], a: "顺", o: ["顺", "流", "行"] }
+  { img: "10.jpg", c: ["顺", "风", "", "水"], a: "顺", o: ["顺", "流", "行"] },
+  { img: "11.jpg", c: ["五", "路", "招", ""], a: "财", o: ["财", "福", "贵"] },
+  { img: "12.jpg", c: ["金", "玉", "", "堂"], a: "满", o: ["满", "盈", "旺"] },
+  { img: "13.jpg", c: ["大", "吉", "", "利"], a: "大", o: ["大", "顺", "常"] },
+  { img: "14.jpg", c: ["开", "门", "", "喜"], a: "见", o: ["见", "迎", "报"] },
+  { img: "15.jpg", c: ["花", "开", "", "贵"], a: "富", o: ["富", "福", "盛"] },
+  { img: "16.jpg", c: ["连", "年", "有", ""], a: "余", o: ["余", "财", "福"] },
+  { img: "17.jpg", c: ["一", "本", "", "利"], a: "万", o: ["万", "百", "千"] },
+  { img: "18.jpg", c: ["四", "季", "", "财"], a: "发", o: ["发", "旺", "来"] },
+  { img: "19.jpg", c: ["鸿", "图", "", "展"], a: "大", o: ["大", "远", "宏"] },
+  { img: "20.jpg", c: ["骏", "业", "", "腾"], a: "宏", o: ["宏", "兴", "飞"] },
+
+  // 关卡 2（第 21 - 40 题）
+  { img: "21.jpg", c: ["财", "气", "冲", ""], a: "天", o: ["天", "云", "霄"] },
+  { img: "22.jpg", c: ["吉", "星", "", "照"], a: "高", o: ["高", "明", "普"] },
+  { img: "23.jpg", c: ["岁", "岁", "平", ""], a: "安", o: ["安", "康", "乐"] },
+  { img: "24.jpg", c: ["福", "星", "", "拱"], a: "高", o: ["高", "齐", "常"] },
+  { img: "25.jpg", c: ["龙", "马", "", "神"], a: "精", o: ["精", "元", "气"] },
+  { img: "26.jpg", c: ["财", "库", "", "盈"], a: "丰", o: ["丰", "满", "充"] },
+  { img: "27.jpg", c: ["广", "纳", "", "源"], a: "财", o: ["财", "福", "客"] },
+  { img: "28.jpg", c: ["客", "似", "", "来"], a: "云", o: ["云", "潮", "风"] },
+  { img: "29.jpg", c: ["日", "日", "生", ""], a: "财", o: ["财", "金", "福"] },
+  { img: "30.jpg", c: ["步", "步", "为", ""], a: "赢", o: ["赢", "顺", "财"] },
+  { img: "31.jpg", c: ["百", "业", "", "旺"], a: "兴", o: ["兴", "盛", "齐"] },
+  { img: "32.jpg", c: ["瑞", "气", "", "门"], a: "盈", o: ["盈", "进", "临"] },
+  { img: "33.jpg", c: ["喜", "气", "", "洋"], a: "洋", o: ["洋", "盈", "旺"] },
+  { img: "34.jpg", c: ["平", "步", "", "云"], a: "青", o: ["青", "凌", "直"] },
+  { img: "35.jpg", c: ["前", "程", "", "锦"], a: "似", o: ["似", "如", "若"] },
+  { img: "36.jpg", c: ["兴", "旺", "", "达"], a: "发", o: ["发", "通", "顺"] },
+  { img: "37.jpg", c: ["聚", "财", "", "宝"], a: "聚", o: ["聚", "纳", "招"] },
+  { img: "38.jpg", c: ["八", "方", "来", ""], a: "财", o: ["财", "福", "客"] },
+  { img: "39.jpg", c: ["万", "事", "", "意"], a: "如", o: ["如", "顺", "合"] },
+  { img: "40.jpg", c: ["好", "运", "", "连"], a: "连", o: ["连", "常", "绵"] },
+
+  // 关卡 3（第 41 - 60 题）
+  { img: "41.jpg", c: ["金", "银", "", "宝"], a: "财", o: ["财", "满", "堆"] },
+  { img: "42.jpg", c: ["功", "成", "", "就"], a: "名", o: ["名", "业", "利"] },
+  { img: "43.jpg", c: ["贵", "人", "相", ""], a: "助", o: ["助", "扶", "伴"] },
+  { img: "44.jpg", c: ["运", "势", "", "虹"], a: "如", o: ["如", "似", "若"] },
+  { img: "45.jpg", c: ["财", "路", "", "通"], a: "亨", o: ["亨", "畅", "顺"] },
+  { img: "46.jpg", c: ["稳", "扎", "", "打"], a: "稳", o: ["稳", "实", "牢"] },
+  { img: "47.jpg", c: ["厚", "积", "", "发"], a: "薄", o: ["薄", "稳", "深"] },
+  { img: "48.jpg", c: ["喜", "上", "", "梢"], a: "眉", o: ["眉", "心", "枝"] },
+  { img: "49.jpg", c: ["团", "团", "", "圆"], a: "圆", o: ["圆", "和", "美"] },
+  { img: "50.jpg", c: ["福", "寿", "", "全"], a: "双", o: ["双", "齐", "满"] },
+  { img: "51.jpg", c: ["天", "官", "", "福"], a: "赐", o: ["赐", "降", "送"] },
+  { img: "52.jpg", c: ["财", "星", "", "照"], a: "高", o: ["高", "明", "拱"] },
+  { img: "53.jpg", c: ["五", "福", "", "门"], a: "临", o: ["临", "进", "盈"] },
+  { img: "54.jpg", c: ["三", "阳", "", "泰"], a: "开", o: ["开", "启", "迎"] },
+  { img: "55.jpg", c: ["紫", "气", "", "来"], a: "东", o: ["东", "迎", "祥"] },
+  { img: "56.jpg", c: ["锦", "上", "", "花"], a: "添", o: ["添", "增", "开"] },
+  { img: "57.jpg", c: ["蒸", "蒸", "", "上"], a: "日", o: ["日", "向", "步"] },
+  { img: "58.jpg", c: ["名", "利", "", "收"], a: "双", o: ["双", "丰", "齐"] },
+  { img: "59.jpg", c: ["稳", "中", "", "进"], a: "求", o: ["求", "向", "取"] },
+  { img: "60.jpg", c: ["安", "居", "", "业"], a: "乐", o: ["乐", "兴", "旺"] },
+
+  // 关卡 4（第 61 - 80 题）
+  { img: "61.jpg", c: ["福", "慧", "", "修"], a: "双", o: ["双", "同", "兼"] },
+  { img: "62.jpg", c: ["春", "风", "", "意"], a: "得", o: ["得", "如", "顺"] },
+  { img: "63.jpg", c: ["富", "贵", "", "长"], a: "荣", o: ["荣", "华", "久"] },
+  { img: "64.jpg", c: ["金", "榜", "", "名"], a: "题", o: ["题", "高", "扬"] },
+  { img: "65.jpg", c: ["人", "财", "", "旺"], a: "两", o: ["两", "皆", "双"] },
+  { img: "66.jpg", c: ["财", "满", "", "仓"], a: "粮", o: ["粮", "金", "谷"] },
+  { img: "67.jpg", c: ["时", "来", "", "转"], a: "运", o: ["运", "时", "福"] },
+  { img: "68.jpg", c: ["事", "事", "", "心"], a: "顺", o: ["顺", "如", "遂"] },
+  { img: "69.jpg", c: ["欢", "声", "", "语"], a: "笑", o: ["笑", "乐", "喜"] },
+  { img: "70.jpg", c: ["吉", "庆", "", "余"], a: "有", o: ["有", "多", "满"] },
+  { img: "71.jpg", c: ["一", "帆", "", "顺"], a: "风", o: ["风", "平", "顺"] },
+  { img: "72.jpg", c: ["鹏", "程", "", "里"], a: "万", o: ["万", "千", "百"] },
+  { img: "73.jpg", c: ["瑞", "雪", "", "年"], a: "丰", o: ["丰", "吉", "祥"] },
+  { img: "74.jpg", c: ["花", "好", "", "圆"], a: "月", o: ["月", "人", "满"] },
+  { img: "75.jpg", c: ["龙", "腾", "", "跃"], a: "虎", o: ["虎", "凤", "狮"] },
+  { img: "76.jpg", c: ["财", "源", "滚", ""], a: "滚", o: ["滚", "来", "进"] },
+  { img: "77.jpg", c: ["利", "市", "", "倍"], a: "大", o: ["大", "增", "多"] },
+  { img: "78.jpg", c: ["信", "誉", "", "著"], a: "昭", o: ["昭", "远", "扬"] },
+  { img: "79.jpg", c: ["德", "厚", "", "载"], a: "福", o: ["福", "财", "厚"] },
+  { img: "80.jpg", c: ["和", "气", "", "财"], a: "生", o: ["生", "聚", "来"] },
+
+  // 关卡 5（第 81 - 100 题）
+  { img: "81.jpg", c: ["福", "星", "", "照"], a: "高", o: ["高", "祥", "明"] },
+  { img: "82.jpg", c: ["喜", "从", "", "降"], a: "天", o: ["天", "外", "祥"] },
+  { img: "83.jpg", c: ["财", "通", "", "海"], a: "四", o: ["四", "八", "万"] },
+  { img: "84.jpg", c: ["锦", "绣", "", "程"], a: "前", o: ["前", "锦", "新"] },
+  { img: "85.jpg", c: ["宏", "图", "大", ""], a: "展", o: ["展", "业", "顺"] },
+  { img: "86.jpg", c: ["业", "务", "", "增"], a: "日", o: ["日", "倍", "稳"] },
+  { img: "87.jpg", c: ["财", "聚", "", "方"], a: "八", o: ["八", "四", "十"] },
+  { img: "88.jpg", c: ["福", "气", "", "绵"], a: "绵", o: ["绵", "长", "盈"] },
+  { img: "89.jpg", c: ["平", "安", "", "福"], a: "是", o: ["是", "为", "即"] },
+  { img: "90.jpg", c: ["好", "事", "成", ""], a: "双", o: ["双", "全", "多"] },
+  { img: "91.jpg", c: ["迎", "祥", "", "瑞"], a: "纳", o: ["纳", "集", "聚"] },
+  { img: "92.jpg", c: ["福", "如", "东", ""], a: "海", o: ["海", "洋", "江"] },
+  { img: "93.jpg", c: ["寿", "比", "", "山"], a: "南", o: ["南", "高", "泰"] },
+  { img: "94.jpg", c: ["金", "玉", "满", ""], a: "堂", o: ["堂", "屋", "家"] },
+  { img: "95.jpg", c: ["心", "宽", "", "广"], a: "体", o: ["体", "路", "福"] },
+  { img: "96.jpg", c: ["知", "足", "", "乐"], a: "常", o: ["常", "自", "皆"] },
+  { img: "97.jpg", c: ["常", "乐", "", "安"], a: "长", o: ["长", "永", "平"] },
+  { img: "98.jpg", c: ["善", "缘", "", "聚"], a: "广", o: ["广", "多", "常"] },
+  { img: "99.jpg", c: ["吉", "祥", "如", ""], a: "意", o: ["意", "顺", "愿"] },
+  { img: "100.jpg", c: ["财", "福", "", "全"], a: "双", o: ["双", "齐", "满"] }
 ];
 
+const PER_LEVEL = 20;
+let levelIndex = 0; // 0 到 4 对应 关卡 1 到 关卡 5
+let levelQuestions = [];
 let idx = 0, score = 0, lock = false;
 
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function selectLevel(lv) {
+  levelIndex = lv;
+  const btns = document.querySelectorAll(".level-btn");
+  btns.forEach((b, i) => b.classList.toggle("active", i === lv));
+  document.getElementById("mainTitle").textContent = "关卡 " + (lv + 1) + " · 财神祝福补字";
+  init();
+}
+
 function init() {
+  const start = levelIndex * PER_LEVEL;
+  levelQuestions = allQuestions.slice(start, start + PER_LEVEL);
   idx = 0;
   score = 0;
   lock = false;
@@ -178,8 +347,8 @@ function init() {
 
 function showQ() {
   lock = false;
-  const q = list[idx];
-  document.getElementById("prog").textContent = "第 " + (idx + 1) + " / " + list.length + " 题";
+  const q = levelQuestions[idx];
+  document.getElementById("prog").textContent = "第 " + (idx + 1) + " / " + levelQuestions.length + " 题";
   document.getElementById("sc").textContent = "得分：" + score;
   document.getElementById("msg").textContent = "";
 
@@ -198,7 +367,7 @@ function showQ() {
 
   const op = document.getElementById("opts");
   op.innerHTML = "";
-  q.o.forEach(item => {
+  shuffle(q.o).forEach(item => {
     const b = document.createElement("button");
     b.className = "opt";
     b.textContent = item;
@@ -209,7 +378,7 @@ function showQ() {
 
 function pick(item) {
   if (lock) return;
-  const q = list[idx];
+  const q = levelQuestions[idx];
   const msg = document.getElementById("msg");
   if (item === q.a) {
     lock = true;
@@ -225,11 +394,14 @@ function pick(item) {
     msg.textContent = "答对了！";
     setTimeout(() => {
       idx++;
-      if (idx < list.length) showQ();
+      if (idx < levelQuestions.length) showQ();
       else {
         document.getElementById("play").style.display = "none";
         document.getElementById("end").style.display = "block";
-        document.getElementById("finalText").textContent = "完成！最终得分：" + score + " 分";
+        document.getElementById("finalText").textContent =
+          "关卡 " + (levelIndex + 1) + " 完成！得分：" + score + " 分";
+        document.getElementById("nextLvBtn").style.display =
+          levelIndex < 4 ? "block" : "none";
       }
     }, 650);
   } else {
@@ -237,6 +409,12 @@ function pick(item) {
     document.getElementById("sc").textContent = "得分：" + score;
     msg.style.color = "#b83b2b";
     msg.textContent = "不对哦，再选一个";
+  }
+}
+
+function goNextLevel() {
+  if (levelIndex < 4) {
+    selectLevel(levelIndex + 1);
   }
 }
 
@@ -250,7 +428,7 @@ function closeZoom() {
   document.getElementById("zoomMask").style.display = "none";
 }
 
-init();
+selectLevel(0);
 </script>
 </body>
 </html>
