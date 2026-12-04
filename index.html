@@ -36,13 +36,16 @@
     margin: 6px 0 14px;
   }
   .q-img {
-    width: 100%;
-    max-height: 180px;
-    object-fit: cover;
+    max-width: 100%;
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
     border-radius: 10px;
     border: 1px solid #e6d5b8;
-    margin-bottom: 16px;
+    margin: 0 auto 16px;
     display: none;
+    cursor: zoom-in;
   }
   .words {
     display: flex;
@@ -105,6 +108,24 @@
     border-radius: 10px;
     cursor: pointer;
   }
+  .zoom-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 999;
+    cursor: zoom-out;
+  }
+  .zoom-mask img {
+    max-width: 95vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+  }
 </style>
 </head>
 <body>
@@ -115,7 +136,7 @@
   </div>
   <h1>财神祝福 · 补字开运</h1>
   <div id="play">
-    <img id="qImg" class="q-img" src="" alt="题目配图" onload="this.style.display='block'" onerror="this.style.display='none'">
+    <img id="qImg" class="q-img" src="" alt="题目配图" onclick="openZoom(this.src)" onload="this.style.display='block'" onerror="this.style.display='none'">
     <div class="words" id="words"></div>
     <div class="opts" id="opts"></div>
     <div class="msg" id="msg"></div>
@@ -124,6 +145,10 @@
     <p id="finalText" style="font-size:18px;font-weight:bold;margin:16px 0;"></p>
     <button class="restart" onclick="init()">再玩一次</button>
   </div>
+</div>
+
+<div id="zoomMask" class="zoom-mask" onclick="closeZoom()">
+  <img id="zoomImg" src="" alt="放大查看">
 </div>
 
 <script>
@@ -213,6 +238,16 @@ function pick(item) {
     msg.style.color = "#b83b2b";
     msg.textContent = "不对哦，再选一个";
   }
+}
+
+function openZoom(src) {
+  if (!src) return;
+  document.getElementById("zoomImg").src = src;
+  document.getElementById("zoomMask").style.display = "flex";
+}
+
+function closeZoom() {
+  document.getElementById("zoomMask").style.display = "none";
 }
 
 init();
